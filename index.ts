@@ -14,7 +14,6 @@ const MODES: Record<string, [string, string]> = {
   coder: ["💻 برنامه‌نویس", "مهندس نرم‌افزار ارشد: کد تمیز بنویس و توضیح کوتاه فارسی بده." + FMT],
 };
 const MODELS: Record<string, string> = {
-  "qwen/qwen3.8-27b": "✨ Qwen 3.8 (بهترین فارسی)",
   "openai/gpt-oss-20b": "⚡ GPT-OSS 20B (سریع)",
   "openai/gpt-oss-120b": "🧠 GPT-OSS 120B (قوی)",
 };
@@ -34,9 +33,9 @@ async function sb(path: string, opt: RequestInit = {}) {
 
 async function getState(id: number) {
   const r = await sb(`bot_users?chat_id=eq.${id}&select=mode,model,last_img_prompt`);
-  if (r?.ok) { const d = await r.json(); if (d?.[0]) return { mode: d[0].mode || "normal", model: d[0].model || "qwen/qwen3.8-27b", last: d[0].last_img_prompt || null }; }
-  await setState(id, { mode: "normal", model: "qwen/qwen3.8-27b" });
-  return { mode: "normal", model: "qwen/qwen3.8-27b", last: null };
+  if (r?.ok) { const d = await r.json(); if (d?.[0]) return { mode: d[0].mode || "normal", model: d[0].model || "openai/gpt-oss-20b", last: d[0].last_img_prompt || null }; }
+  await setState(id, { mode: "normal", model: "openai/gpt-oss-20b" });
+  return { mode: "normal", model: "openai/gpt-oss-20b", last: null };
 }
 const setState = (id: number, p: Record<string, unknown>) => sb("bot_users?on_conflict=chat_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ chat_id: id, ...p }) });
 const getHist = async (id: number) => { const r = await sb(`bot_messages?chat_id=eq.${id}&select=role,content&order=id.desc&limit=10`); return r?.ok ? (await r.json()).reverse() : []; };
@@ -54,7 +53,7 @@ async function send(id: number, text: string, act = false) {
   if (!r.ok) await tg("sendMessage", { chat_id: id, text: t, reply_markup: rm });
 }
 
-async function groq(messages: unknown[], model = "qwen/qwen3.8-27b", web = false) {
+async function groq(messages: unknown[], model = "openai/gpt-oss-20b", web = false) {
   const body: Record<string, unknown> = { model, messages, max_tokens: 1800 };
   if (model.includes("gpt-oss")) body.reasoning_effort = "low";
   if (web) body.tools = [{ type: "browser_search" }];
@@ -134,7 +133,7 @@ Deno.serve(async (req) => {
       const { bytes, url } = await tgFile(msg.photo[msg.photo.length - 1].file_id), cap = (msg.caption || "").trim();
       if (/(ویرایش|ادیت|تغییر|edit)/i.test(cap)) { await makeImg(cid, cap.replace(/(ویرایش|ادیت|edit)\s*:?\s*/i, "").trim() || "بهبود کیفیت", url); return new Response("ok"); }
       let bin = ""; for (const b of bytes) bin += String.fromCharCode(b);
-      await send(cid, await groq([{ role: "user", content: [{ type: "text", text: (cap || "تصویر را به فارسی توضیح بده.") + FMT }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${btoa(bin)}` } }] }], "qwen/qwen3.8-27b"), true);
+      await send(cid, await groq([{ role: "user", content: [{ type: "text", text: (cap || "تصویر را به فارسی توضیح بده.") + FMT }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${btoa(bin)}` } }] }], "openai/gpt-oss-20b"), true);
       return new Response("ok");
     }
 
