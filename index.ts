@@ -86,8 +86,7 @@ async function makeImg(id: number, p: string, editUrl?: string) {
 
 async function makeTTS(id: number, text: string) {
   const c = encodeURIComponent(text.slice(0, 800));
-  let r = await fetch(`https://gen.pollinations.ai/audio/${c}?model=elevenlabs&voice=adam`, { headers: { Authorization: `Bearer ${PK}` } });
-  if (!r.ok) r = await fetch(`https://gen.pollinations.ai/audio/${c}?voice=nova`, { headers: { Authorization: `Bearer ${PK}` } });
+  const r = await fetch(`https://gen.pollinations.ai/audio/${c}?voice=nova`, { headers: { Authorization: `Bearer ${PK}` } });
   if (!r.ok) return send(id, `خطای ویس (${r.status})`);
   const f = new FormData();
   f.append("chat_id", String(id)); f.append("audio", await r.blob(), "v.mp3");
