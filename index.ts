@@ -15,7 +15,6 @@ const MODES: Record<string, [string, string]> = {
 };
 const MODELS: Record<string, string> = {
   "openai/gpt-oss-20b": "⚡ GPT-OSS 20B (سریع)",
-  "openai/gpt-oss-120b": "🧠 GPT-OSS 120B (قوی)",
 };
 const MENU = { keyboard: [[{ text: "🎭 تغییر حالت" }, { text: "🧠 تغییر مدل" }], [{ text: "🎨 راهنمای عکس" }, { text: "🗑 پاک کردن حافظه" }]], resize_keyboard: true };
 
@@ -127,7 +126,7 @@ Deno.serve(async (req) => {
     const tm = txt.match(/^\/tts(?:@\w+)?\s+([\s\S]+)/i);
     if (tm) { await makeTTS(cid, tm[1].trim()); return new Response("ok"); }
     const wm = txt.match(/^\/web(?:@\w+)?\s+([\s\S]+)/i);
-    if (wm) { await send(cid, "🔎 در حال جستجو..."); await send(cid, await groq([{ role: "system", content: "با جستجوی وب به فارسی دقیق پاسخ بده." + FMT }, { role: "user", content: wm[1].trim() }], "openai/gpt-oss-120b", true), true); return new Response("ok"); }
+    if (wm) { await send(cid, "🔎 در حال جستجو..."); await send(cid, await groq([{ role: "system", content: "با جستجوی وب به فارسی دقیق پاسخ بده." + FMT }, { role: "user", content: wm[1].trim() }], "openai/gpt-oss-20b", true), true); return new Response("ok"); }
 
     if (msg.photo) {
       const { bytes, url } = await tgFile(msg.photo[msg.photo.length - 1].file_id), cap = (msg.caption || "").trim();
